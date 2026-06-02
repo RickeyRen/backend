@@ -15,7 +15,9 @@ import { errorHandler } from '@common/helpers/error-handler.helper';
 import {
     CreateNodeCommand,
     DeleteNodeCommand,
+    DisableNodeWarpCommand,
     DisableNodeCommand,
+    EnableNodeWarpCommand,
     EnableNodeCommand,
     GetNodesCommand,
     GetNodesTagsCommand,
@@ -35,7 +37,11 @@ import {
     BulkNodesUpdateBodyDto,
     CreateNodeBodyDto,
     DeleteNodeParamDto,
+    DisableNodeWarpRequestParamDto,
+    DisableNodeWarpResponseDto,
     DisableNodeParamDto,
+    EnableNodeWarpRequestParamDto,
+    EnableNodeWarpResponseDto,
     GetNodesResponseDto,
     GetNodesTagsResponseDto,
     GetNodeParamDto,
@@ -136,6 +142,36 @@ export class NodesController {
     })
     async disableNode(@Param() param: DisableNodeParamDto): Promise<NodeResponseDto> {
         const res = await this.nodesService.disableNode(param.uuid);
+        const data = errorHandler(res);
+        return {
+            response: data,
+        };
+    }
+
+    @Endpoint({
+        type: EnableNodeWarpResponseDto,
+        command: EnableNodeWarpCommand,
+        httpCode: HttpStatus.OK,
+    })
+    async enableNodeWarp(
+        @Param() uuid: EnableNodeWarpRequestParamDto,
+    ): Promise<EnableNodeWarpResponseDto> {
+        const res = await this.nodesService.enableNodeWarp(uuid.uuid);
+        const data = errorHandler(res);
+        return {
+            response: data,
+        };
+    }
+
+    @Endpoint({
+        type: DisableNodeWarpResponseDto,
+        command: DisableNodeWarpCommand,
+        httpCode: HttpStatus.OK,
+    })
+    async disableNodeWarp(
+        @Param() uuid: DisableNodeWarpRequestParamDto,
+    ): Promise<DisableNodeWarpResponseDto> {
+        const res = await this.nodesService.disableNodeWarp(uuid.uuid);
         const data = errorHandler(res);
         return {
             response: data,
