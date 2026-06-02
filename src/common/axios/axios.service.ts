@@ -1,4 +1,5 @@
 import { ERRORS } from '@contract/constants';
+import { TWarpStatus } from '@contract/models';
 import axios, {
     AxiosError,
     AxiosInstance,
@@ -59,6 +60,16 @@ const ZSTD_OPTIONS: ZstdOptions = {
         [zlibConstants.ZSTD_c_windowLog]: 25,
     },
     chunkSize: 1024 * 1024,
+};
+
+const NODE_WARP_PATHS = {
+    STATUS: '/node/warp/status',
+    ENABLE: '/node/warp/enable',
+    DISABLE: '/node/warp/disable',
+} as const;
+
+type TNodeWarpResponse = {
+    response: TWarpStatus;
 };
 
 @Injectable()
@@ -283,6 +294,46 @@ export class AxiosService {
             logAxiosError: false,
             timeout: 15_000,
         });
+    }
+
+    /*
+     * WARP MANAGEMENT
+     */
+
+    public async getWarpStatus(
+        opts: INodeConnectionOpts,
+    ): Promise<TResult<TNodeWarpResponse>> {
+        return this.requestWarp('get', NODE_WARP_PATHS.STATUS, opts, 'getWarpStatus', 30_000);
+    }
+
+    public async enableWarp(
+        opts: INodeConnectionOpts,
+    ): Promise<TResult<TNodeWarpResponse>> {
+        return this.requestWarp('post', NODE_WARP_PATHS.ENABLE, opts, 'enableWarp', 180_000);
+    }
+
+    public async disableWarp(
+        opts: INodeConnectionOpts,
+    ): Promise<TResult<TNodeWarpResponse>> {
+        return this.requestWarp('post', NODE_WARP_PATHS.DISABLE, opts, 'disableWarp', 45_000);
+    }
+
+    private async requestWarp(
+        method: 'get' | 'post',
+        path: string,
+        opts: INodeConnectionOpts,
+        operation: string,
+        timeout: number,
+    ): Promise<TResult<TNodeWarpResponse>> {
+        const response = await this.request<TNodeWarpResponse>({
+            label: operation,
+            path,
+            opts,
+            method,
+            timeout,
+        });
+
+        return response.isOk ? ok({ response: response.response }) : response;
     }
 
     /*
