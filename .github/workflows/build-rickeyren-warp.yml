@@ -48,4 +48,4 @@ jobs:
             __RW_METADATA_GIT_BACKEND_COMMIT=${{ github.sha }}
             __RW_METADATA_GIT_FRONTEND_COMMIT=warp-node-control
           tags: |
-            ghcr.io/rickeyren/remnawave-backend:warp-node-control
+            ghcr.io/rickeyren/remnawave-backend-warp:warp-node-control
