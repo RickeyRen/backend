@@ -19,6 +19,8 @@ import {
     DisableNodeCommand,
     EnableNodeWarpCommand,
     EnableNodeCommand,
+    GetNodeWarpStatusCommand,
+    InstallNodeWarpCommand,
     GetNodesCommand,
     GetNodesTagsCommand,
     GetNodeCommand,
@@ -27,6 +29,7 @@ import {
     ResetNodeTrafficCommand,
     RestartAllNodesCommand,
     RestartNodeCommand,
+    UninstallNodeWarpCommand,
     UpdateNodeCommand,
     BulkNodesActionsCommand,
     BulkNodesUpdateCommand,
@@ -53,6 +56,10 @@ import {
     NodeResponseDto,
     DisableNodeWarpRequestParamDto,
     EnableNodeWarpRequestParamDto,
+    GetNodeWarpStatusRequestParamDto,
+    GetNodeWarpStatusResponseDto,
+    InstallNodeWarpRequestParamDto,
+    UninstallNodeWarpRequestParamDto,
 } from './dtos';
 import { GetAllNodesTagsResponseModel } from './models';
 import { NodesService } from './nodes.service';
@@ -163,6 +170,32 @@ export class NodesController {
 
     @Endpoint({
         type: NodeResponseDto,
+        command: InstallNodeWarpCommand,
+        httpCode: HttpStatus.OK,
+    })
+    async installNodeWarp(
+        @Param() param: InstallNodeWarpRequestParamDto,
+    ): Promise<NodeResponseDto> {
+        const res = await this.nodesService.installNodeWarp(param.uuid);
+        const data = errorHandler(res);
+        return { response: data };
+    }
+
+    @Endpoint({
+        type: GetNodeWarpStatusResponseDto,
+        command: GetNodeWarpStatusCommand,
+        httpCode: HttpStatus.OK,
+    })
+    async getNodeWarpStatus(
+        @Param() param: GetNodeWarpStatusRequestParamDto,
+    ): Promise<GetNodeWarpStatusResponseDto> {
+        const res = await this.nodesService.getNodeWarpStatus(param.uuid);
+        const data = errorHandler(res);
+        return { response: data };
+    }
+
+    @Endpoint({
+        type: NodeResponseDto,
         command: DisableNodeWarpCommand,
         httpCode: HttpStatus.OK,
     })
@@ -174,6 +207,19 @@ export class NodesController {
         return {
             response: data,
         };
+    }
+
+    @Endpoint({
+        type: NodeResponseDto,
+        command: UninstallNodeWarpCommand,
+        httpCode: HttpStatus.OK,
+    })
+    async uninstallNodeWarp(
+        @Param() param: UninstallNodeWarpRequestParamDto,
+    ): Promise<NodeResponseDto> {
+        const res = await this.nodesService.uninstallNodeWarp(param.uuid);
+        const data = errorHandler(res);
+        return { response: data };
     }
     @Endpoint({
         command: DeleteNodeCommand,

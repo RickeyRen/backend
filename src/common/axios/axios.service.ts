@@ -64,8 +64,10 @@ const ZSTD_OPTIONS: ZstdOptions = {
 
 const NODE_WARP_PATHS = {
     STATUS: '/node/warp/status',
+    INSTALL: '/node/warp/install',
     ENABLE: '/node/warp/enable',
     DISABLE: '/node/warp/disable',
+    UNINSTALL: '/node/warp/uninstall',
 } as const;
 
 type TNodeWarpResponse = {
@@ -312,10 +314,18 @@ export class AxiosService {
         return this.requestWarp('post', NODE_WARP_PATHS.ENABLE, opts, 'enableWarp', 180_000);
     }
 
+    public async installWarp(opts: INodeConnectionOpts): Promise<TResult<TNodeWarpResponse>> {
+        return this.requestWarp('post', NODE_WARP_PATHS.INSTALL, opts, 'installWarp', 180_000);
+    }
+
     public async disableWarp(
         opts: INodeConnectionOpts,
     ): Promise<TResult<TNodeWarpResponse>> {
         return this.requestWarp('post', NODE_WARP_PATHS.DISABLE, opts, 'disableWarp', 45_000);
+    }
+
+    public async uninstallWarp(opts: INodeConnectionOpts): Promise<TResult<TNodeWarpResponse>> {
+        return this.requestWarp('post', NODE_WARP_PATHS.UNINSTALL, opts, 'uninstallWarp', 60_000);
     }
 
     private async requestWarp(
