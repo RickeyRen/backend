@@ -174,6 +174,16 @@ export class HostsRepository implements ICrud<HostsEntity> {
         return await this.qb.kysely
             .selectFrom('hosts')
             .selectAll('hosts')
+            .select(
+                sql<bigint | null>`(
+                    SELECT nodes.consumption_multiplier
+                    FROM hosts_to_nodes
+                    INNER JOIN nodes ON nodes.uuid = hosts_to_nodes.node_uuid
+                    WHERE hosts_to_nodes.host_uuid = hosts.uuid
+                    ORDER BY nodes.view_position ASC, nodes.name ASC
+                    LIMIT 1
+                )`.as('consumptionMultiplier'),
+            )
             .where((eb) =>
                 eb.exists(
                     eb
