@@ -4,6 +4,7 @@ import { SUBSCRIPTION_CONFIG_TYPES } from './constants/config-types';
 import { ClashGeneratorService } from './generators/clash.generator.service';
 import { MihomoGeneratorService } from './generators/mihomo.generator.service';
 import { SingBoxGeneratorService } from './generators/singbox.generator.service';
+import { SurgeGeneratorService } from './generators/surge.generator.service';
 import { XrayJsonGeneratorService } from './generators/xray-json.generator.service';
 import { XrayGeneratorService } from './generators/xray.generator.service';
 import { IGenerateSubscription } from './interfaces';
@@ -19,6 +20,7 @@ export class RenderTemplatesService {
         private readonly resolveProxyConfigService: ResolveProxyConfigService,
         private readonly mihomoGeneratorService: MihomoGeneratorService,
         private readonly clashGeneratorService: ClashGeneratorService,
+        private readonly surgeGeneratorService: SurgeGeneratorService,
         private readonly xrayGeneratorService: XrayGeneratorService,
         private readonly singBoxGeneratorService: SingBoxGeneratorService,
         private readonly xrayJsonGeneratorService: XrayJsonGeneratorService,
@@ -57,6 +59,12 @@ export class RenderTemplatesService {
                         srrContext.overrideTemplateName,
                     ),
                     contentType: SUBSCRIPTION_CONFIG_TYPES['CLASH'].CONTENT_TYPE,
+                };
+
+            case 'SURGE':
+                return {
+                    subscription: await this.surgeGeneratorService.generateConfig(formattedHosts),
+                    contentType: SUBSCRIPTION_CONFIG_TYPES['SURGE'].CONTENT_TYPE,
                 };
 
             case 'MIHOMO':
@@ -102,7 +110,9 @@ export class RenderTemplatesService {
                 };
 
             default:
-                return { subscription: '', contentType: '' };
+                throw new Error(
+                    `Unsupported subscription response type: ${srrContext.matchedResponseType}`,
+                );
         }
     }
 
