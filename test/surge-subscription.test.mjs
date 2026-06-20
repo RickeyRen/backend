@@ -63,4 +63,14 @@ describe('Surge subscription rendering', () => {
         assert.match(generatorIndex, /SurgeGeneratorService/);
         assert.match(configTypes, /RESPONSE_RULES_RESPONSE_TYPES\.SURGE/);
     });
+
+    it('formats node multiplier placeholders before renderer-specific generation', () => {
+        const resolver = readProjectFile(
+            'src/modules/subscription-template/resolve-proxy/resolve-proxy-config.service.ts',
+        );
+
+        assert.match(resolver, /fromNano\(host\.consumptionMultiplier \?\? 1000000000n\)/);
+        assert.match(resolver, /replace\(\s*\/\\\{\\\{NODE_MULTIPLIER\\\}\\\}\/g,\s*multiplier\s*\)/);
+        assert.match(resolver, /this\.formatHostRemark\(/);
+    });
 });

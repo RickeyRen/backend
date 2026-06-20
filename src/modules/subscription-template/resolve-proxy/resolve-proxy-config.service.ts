@@ -22,6 +22,7 @@ import {
 } from '@common/helpers/xray-config';
 import { getSsPassword, isSS2022MethodFromMethod } from '@common/helpers/xray-config/ss-cipher';
 import { getVlessFlow } from '@common/utils/flow';
+import { fromNano } from '@common/utils/nano';
 import { TemplateEngine } from '@common/utils/templates/replace-templates-values';
 import { setVlessRouteForUuid } from '@common/utils/vless-route';
 import { SECURITY_LAYERS, USERS_STATUS } from '@libs/contracts/constants';
@@ -122,7 +123,10 @@ export class ResolveProxyConfigService {
             this.applyHostOverrides(inputHost, hostsOverrides);
 
             const finalRemark = this.deduplicateRemark(
-                TemplateEngine.replace(inputHost.remark, userValueMap),
+                this.formatHostRemark(
+                    TemplateEngine.replace(inputHost.remark, userValueMap),
+                    inputHost,
+                ),
                 knownRemarks,
             );
 
@@ -672,6 +676,12 @@ export class ResolveProxyConfigService {
             return hosts;
         }
         return [...shuffle(filter(hosts, 'shuffleHost')), ...filter(hosts, (h) => !h.shuffleHost)];
+    }
+
+    private formatHostRemark(remark: string, host: HostWithRawInbound): string {
+        const multiplier = fromNano(host.consumptionMultiplier ?? 1000000000n);
+
+        return remark.replace(/\{\{NODE_MULTIPLIER\}\}/g, multiplier);
     }
 
     private templateRemarks(
