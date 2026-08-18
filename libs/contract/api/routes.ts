@@ -76,6 +76,10 @@ export const REST_API = {
                     uuid,
                 )}`,
             WARP: {
+                INSTALL: (uuid: string) =>
+                    `${ROOT}/${CONTROLLERS.NODES_CONTROLLER}/${CONTROLLERS.NODES_ROUTES.ACTIONS.WARP.INSTALL(
+                        uuid,
+                    )}`,
                 ENABLE: (uuid: string) =>
                     `${ROOT}/${CONTROLLERS.NODES_CONTROLLER}/${CONTROLLERS.NODES_ROUTES.ACTIONS.WARP.ENABLE(
                         uuid,
@@ -86,6 +90,10 @@ export const REST_API = {
                     )}`,
                 STATUS: (uuid: string) =>
                     `${ROOT}/${CONTROLLERS.NODES_CONTROLLER}/${CONTROLLERS.NODES_ROUTES.ACTIONS.WARP.STATUS(
+                        uuid,
+                    )}`,
+                UNINSTALL: (uuid: string) =>
+                    `${ROOT}/${CONTROLLERS.NODES_CONTROLLER}/${CONTROLLERS.NODES_ROUTES.ACTIONS.WARP.UNINSTALL(
                         uuid,
                     )}`,
             },

@@ -1,4 +1,5 @@
 import { ERRORS, EVENTS, NODES_BULK_ACTIONS } from '@contract/constants';
+import { TWarpStatus } from '@contract/models';
 import { Prisma } from '@prisma/client';
 
 import { Injectable, Logger } from '@nestjs/common';
@@ -188,6 +189,30 @@ export class NodesService {
         }
     }
 
+    public async installNodeWarp(uuid: string): Promise<TResult<NodeResponseModel>> {
+        try {
+            const nodeResult = await this.getNodeForWarpAction(uuid);
+            if (!nodeResult.isOk) {
+                return nodeResult;
+            }
+
+            const node = nodeResult.response;
+            const warpResult = await this.axiosService.installWarp(
+                this.getNodeConnectionOptions(node),
+            );
+            if (!warpResult.isOk) {
+                return warpResult;
+            }
+
+            await this.nodesSystemCacheService.mergeWarpStatus(node.uuid, warpResult.response);
+
+            return await this.getWarpActionNodeResponse(node.uuid);
+        } catch (error) {
+            this.logger.error(error);
+            return fail(ERRORS.NODE_ERROR_WITH_MSG.withMessage('Install WARP error'));
+        }
+    }
+
     public async enableNodeWarp(uuid: string): Promise<TResult<NodeResponseModel>> {
         try {
             const nodeResult = await this.getNodeForWarpAction(uuid);
@@ -233,6 +258,54 @@ export class NodesService {
         } catch (error) {
             this.logger.error(error);
             return fail(ERRORS.NODE_ERROR_WITH_MSG.withMessage('Disable WARP error'));
+        }
+    }
+
+    public async uninstallNodeWarp(uuid: string): Promise<TResult<NodeResponseModel>> {
+        try {
+            const nodeResult = await this.getNodeForWarpAction(uuid);
+            if (!nodeResult.isOk) {
+                return nodeResult;
+            }
+
+            const node = nodeResult.response;
+            const warpResult = await this.axiosService.uninstallWarp(
+                this.getNodeConnectionOptions(node),
+            );
+            if (!warpResult.isOk) {
+                return warpResult;
+            }
+
+            await this.nodesSystemCacheService.mergeWarpStatus(node.uuid, warpResult.response);
+
+            return await this.getWarpActionNodeResponse(node.uuid);
+        } catch (error) {
+            this.logger.error(error);
+            return fail(ERRORS.NODE_ERROR_WITH_MSG.withMessage('Uninstall WARP error'));
+        }
+    }
+
+    public async getNodeWarpStatus(uuid: string): Promise<TResult<TWarpStatus>> {
+        try {
+            const nodeResult = await this.getNodeForWarpAction(uuid);
+            if (!nodeResult.isOk) {
+                return nodeResult;
+            }
+
+            const node = nodeResult.response;
+            const warpResult = await this.axiosService.getWarpStatus(
+                this.getNodeConnectionOptions(node),
+            );
+            if (!warpResult.isOk) {
+                return warpResult;
+            }
+
+            await this.nodesSystemCacheService.mergeWarpStatus(node.uuid, warpResult.response);
+
+            return ok(warpResult.response);
+        } catch (error) {
+            this.logger.error(error);
+            return fail(ERRORS.NODE_ERROR_WITH_MSG.withMessage('Get WARP status error'));
         }
     }
 

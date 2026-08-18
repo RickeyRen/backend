@@ -61,8 +61,10 @@ const ZSTD_OPTIONS: ZstdOptions = {
 
 const NODE_WARP_PATHS = {
     STATUS: '/node/warp/status',
+    INSTALL: '/node/warp/install',
     ENABLE: '/node/warp/enable',
     DISABLE: '/node/warp/disable',
+    UNINSTALL: '/node/warp/uninstall',
 } as const;
 
 type TNodeWarpResponse = {
@@ -263,15 +265,22 @@ export class AxiosService {
      * WARP MANAGEMENT
      */
 
-    public async getWarpStatus(
-        opts: INodeConnectionOpts,
-    ): Promise<TResult<TWarpStatus>> {
+    public async getWarpStatus(opts: INodeConnectionOpts): Promise<TResult<TWarpStatus>> {
         return this.request<TNodeWarpResponse>({
             label: 'GET WARP STATUS',
             path: NODE_WARP_PATHS.STATUS,
             opts,
             method: 'get',
             timeout: 30_000,
+        });
+    }
+
+    public async installWarp(opts: INodeConnectionOpts): Promise<TResult<TWarpStatus>> {
+        return this.request<TNodeWarpResponse>({
+            label: 'INSTALL WARP',
+            path: NODE_WARP_PATHS.INSTALL,
+            opts,
+            timeout: 180_000,
         });
     }
 
@@ -290,6 +299,15 @@ export class AxiosService {
             path: NODE_WARP_PATHS.DISABLE,
             opts,
             timeout: 45_000,
+        });
+    }
+
+    public async uninstallWarp(opts: INodeConnectionOpts): Promise<TResult<TWarpStatus>> {
+        return this.request<TNodeWarpResponse>({
+            label: 'UNINSTALL WARP',
+            path: NODE_WARP_PATHS.UNINSTALL,
+            opts,
+            timeout: 60_000,
         });
     }
 
