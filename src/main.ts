@@ -20,6 +20,7 @@ import * as winston from 'winston';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 
+import { AxiosService } from '@common/axios';
 import { TypedConfigService } from '@common/config/app-config/typed-config.service';
 import {
     proxyCheckMiddleware,
@@ -141,6 +142,11 @@ async function bootstrap(): Promise<void> {
     // app.useGlobalFilters(new CatchAllExceptionFilter());
 
     app.enableShutdownHooks();
+
+    await app.init();
+
+    const axiosService = app.get(AxiosService);
+    await axiosService.setJwt();
 
     await app.listen(Number(config.getOrThrow('APP_PORT')));
 

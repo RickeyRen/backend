@@ -36,6 +36,7 @@ describe('backend WARP node actions', () => {
 
     it('proxies WARP actions to connected nodes', () => {
         const axiosService = readProjectFile('src/common/axios/axios.service.ts');
+        const main = readProjectFile('src/main.ts');
         const nodesModule = readProjectFile('src/modules/nodes/nodes.module.ts');
         const nodesController = readProjectFile('src/modules/nodes/nodes.controller.ts');
         const nodesService = readProjectFile('src/modules/nodes/nodes.service.ts');
@@ -50,6 +51,11 @@ describe('backend WARP node actions', () => {
         assert.match(axiosService, /\/node\/warp\/install/);
         assert.match(axiosService, /\/node\/warp\/uninstall/);
         assert.match(axiosService, /opts: INodeConnectionOpts/);
+        assert.match(main, /import \{ AxiosService \} from '@common\/axios'/);
+        assert.match(
+            main,
+            /await app\.init\(\);[\s\S]+?app\.get\(AxiosService\)[\s\S]+?await axiosService\.setJwt\(\);[\s\S]+?await app\.listen/,
+        );
         assert.match(nodesModule, /import \{ AxiosModule \} from '@common\/axios'/);
         assert.match(nodesModule, /imports: \[AxiosModule, CqrsModule\]/);
         assert.match(nodesController, /InstallNodeWarpCommand/);
