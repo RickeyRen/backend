@@ -7,6 +7,7 @@ export const SUBSCRIPTION_TEMPLATE_TYPE = {
     CLASH: 'CLASH',
 
     SINGBOX: 'SINGBOX',
+    SURGE: 'SURGE',
 } as const;
 
 export type TSubscriptionTemplateType = [keyof typeof SUBSCRIPTION_TEMPLATE_TYPE][number];

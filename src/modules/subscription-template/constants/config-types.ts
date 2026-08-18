@@ -23,6 +23,10 @@ export const SUBSCRIPTION_CONFIG_TYPES: Record<
         CONTENT_TYPE: 'application/json',
         isBase64: false,
     },
+    [RESPONSE_RULES_RESPONSE_TYPES.SURGE]: {
+        CONTENT_TYPE: 'text/plain; charset=utf-8',
+        isBase64: false,
+    },
     [RESPONSE_RULES_RESPONSE_TYPES.XRAY_BASE64]: {
         CONTENT_TYPE: 'text/plain',
         isBase64: true,

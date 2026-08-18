@@ -4,6 +4,7 @@ import { SUBSCRIPTION_CONFIG_TYPES } from './constants/config-types';
 import { ClashGeneratorService } from './generators/clash.generator.service';
 import { MihomoGeneratorService } from './generators/mihomo.generator.service';
 import { SingBoxGeneratorService } from './generators/singbox.generator.service';
+import { SurgeGeneratorService } from './generators/surge.generator.service';
 import { XrayJsonGeneratorService } from './generators/xray-json.generator.service';
 import { XrayGeneratorService } from './generators/xray.generator.service';
 import { IGenerateSubscription } from './interfaces';
@@ -22,6 +23,7 @@ export class RenderTemplatesService {
         private readonly xrayGeneratorService: XrayGeneratorService,
         private readonly singBoxGeneratorService: SingBoxGeneratorService,
         private readonly xrayJsonGeneratorService: XrayJsonGeneratorService,
+        private readonly surgeGeneratorService: SurgeGeneratorService,
     ) {}
 
     public async generateSubscription(params: IGenerateSubscription): Promise<{
@@ -99,6 +101,12 @@ export class RenderTemplatesService {
                         ignoreHostXrayJsonTemplate: srrContext.ignoreHostXrayJsonTemplate,
                     }),
                     contentType: SUBSCRIPTION_CONFIG_TYPES['XRAY_JSON'].CONTENT_TYPE,
+                };
+
+            case 'SURGE':
+                return {
+                    subscription: await this.surgeGeneratorService.generateConfig(formattedHosts),
+                    contentType: SUBSCRIPTION_CONFIG_TYPES['SURGE'].CONTENT_TYPE,
                 };
 
             default:
