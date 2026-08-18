@@ -205,6 +205,8 @@ export class NodesService {
             }
 
             await this.nodesSystemCacheService.mergeWarpStatus(node.uuid, warpResult.response);
+            const warpFailure = this.getWarpActionFailure(warpResult.response);
+            if (warpFailure) return warpFailure;
 
             return await this.getWarpActionNodeResponse(node.uuid);
         } catch (error) {
@@ -229,6 +231,8 @@ export class NodesService {
             }
 
             await this.nodesSystemCacheService.mergeWarpStatus(node.uuid, warpResult.response);
+            const warpFailure = this.getWarpActionFailure(warpResult.response);
+            if (warpFailure) return warpFailure;
 
             return await this.getWarpActionNodeResponse(node.uuid);
         } catch (error) {
@@ -253,6 +257,8 @@ export class NodesService {
             }
 
             await this.nodesSystemCacheService.mergeWarpStatus(node.uuid, warpResult.response);
+            const warpFailure = this.getWarpActionFailure(warpResult.response);
+            if (warpFailure) return warpFailure;
 
             return await this.getWarpActionNodeResponse(node.uuid);
         } catch (error) {
@@ -277,6 +283,8 @@ export class NodesService {
             }
 
             await this.nodesSystemCacheService.mergeWarpStatus(node.uuid, warpResult.response);
+            const warpFailure = this.getWarpActionFailure(warpResult.response);
+            if (warpFailure) return warpFailure;
 
             return await this.getWarpActionNodeResponse(node.uuid);
         } catch (error) {
@@ -324,6 +332,12 @@ export class NodesService {
         }
 
         return ok(node);
+    }
+
+    private getWarpActionFailure(status: TWarpStatus): TResult<never> | null {
+        if (!status.lastError) return null;
+
+        return fail(ERRORS.NODE_ERROR_WITH_MSG.withMessage(status.lastError));
     }
 
     private async getWarpActionNodeResponse(uuid: string): Promise<TResult<NodeResponseModel>> {

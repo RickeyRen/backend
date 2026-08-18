@@ -280,7 +280,7 @@ export class AxiosService {
             label: 'INSTALL WARP',
             path: NODE_WARP_PATHS.INSTALL,
             opts,
-            timeout: 180_000,
+            timeout: 240_000,
         });
     }
 
@@ -289,7 +289,7 @@ export class AxiosService {
             label: 'ENABLE WARP',
             path: NODE_WARP_PATHS.ENABLE,
             opts,
-            timeout: 180_000,
+            timeout: 240_000,
         });
     }
 

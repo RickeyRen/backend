@@ -66,4 +66,18 @@ describe('backend WARP node actions', () => {
         assert.match(dtoIndex, /disable-node-warp/);
         assert.match(dtoIndex, /uninstall-node-warp/);
     });
+
+    it('surfaces node action failures and leaves timeout headroom for cleanup', () => {
+        const axiosService = readProjectFile('src/common/axios/axios.service.ts');
+        const nodesService = readProjectFile('src/modules/nodes/nodes.service.ts');
+
+        assert.match(axiosService, /label: 'INSTALL WARP',[\s\S]+?timeout: 240_000/);
+        assert.match(axiosService, /label: 'ENABLE WARP',[\s\S]+?timeout: 240_000/);
+        assert.match(nodesService, /getWarpActionFailure/);
+        assert.match(nodesService, /status\.lastError/);
+        assert.equal(
+            [...nodesService.matchAll(/getWarpActionFailure\(warpResult\.response\)/g)].length,
+            4,
+        );
+    });
 });

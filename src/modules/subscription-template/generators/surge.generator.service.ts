@@ -125,7 +125,7 @@ export class SurgeGeneratorService {
         headers: Record<string, string> | null;
         host: string | null;
     }): string | null {
-        const headers = { ...(options.headers ?? {}) };
+        const headers = { ...options.headers };
         if (options.host) headers.Host = options.host;
 
         const values = Object.entries(headers)
