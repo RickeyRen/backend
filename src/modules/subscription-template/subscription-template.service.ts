@@ -14,10 +14,12 @@ import {
     DEFAULT_TEMPLATE_MIHOMO,
     DEFAULT_TEMPLATE_SINGBOX,
     DEFAULT_TEMPLATE_STASH,
+    DEFAULT_TEMPLATE_SURGE,
     DEFAULT_TEMPLATE_XRAY_JSON,
 } from './constants';
 import { ReorderSubscriptionTemplatesBodyDto } from './dtos';
 import { SubscriptionTemplateEntity } from './entities/subscription-template.entity';
+import { validateSurgeTemplate } from './generators/surge-template.renderer';
 import { BaseTemplateResponseModel } from './models/base-template.response.model';
 import { GetSubscriptionTemplatesResponseModel } from './models/get-templates.response.model';
 import { SubscriptionTemplateRepository } from './repositories/subscription-template.repository';
@@ -79,7 +81,8 @@ export class SubscriptionTemplateService {
             const isYamlTemplate =
                 template.templateType === 'MIHOMO' ||
                 template.templateType === 'STASH' ||
-                template.templateType === 'CLASH';
+                template.templateType === 'CLASH' ||
+                template.templateType === 'SURGE';
 
             const isJsonTemplate =
                 template.templateType === 'XRAY_JSON' || template.templateType === 'SINGBOX';
@@ -94,6 +97,19 @@ export class SubscriptionTemplateService {
 
             if (encodedTemplateYaml !== undefined && templateJson !== undefined) {
                 return fail(ERRORS.TEMPLATE_JSON_AND_YAML_CANNOT_BE_UPDATED_SIMULTANEOUSLY);
+            }
+
+            const decodedTemplateYaml =
+                encodedTemplateYaml === undefined
+                    ? undefined
+                    : Buffer.from(encodedTemplateYaml, 'base64').toString('utf8');
+
+            if (
+                template.templateType === 'SURGE' &&
+                decodedTemplateYaml !== undefined &&
+                !validateSurgeTemplate(decodedTemplateYaml)
+            ) {
+                return fail(ERRORS.INVALID_SURGE_TEMPLATE);
             }
 
             if (
@@ -139,9 +155,7 @@ export class SubscriptionTemplateService {
                 uuid: template.uuid,
                 name: name ?? undefined,
                 templateJson: templateJson ?? undefined,
-                templateYaml: encodedTemplateYaml
-                    ? Buffer.from(encodedTemplateYaml, 'base64').toString('utf8')
-                    : undefined,
+                templateYaml: decodedTemplateYaml,
             });
 
             await this.removeCachedTemplate(template.uuid, template.templateType, template.name);
@@ -198,7 +212,7 @@ export class SubscriptionTemplateService {
                 return fail(ERRORS.RESERVED_TEMPLATE_NAME);
             }
 
-            if (templateType === 'XRAY_BASE64' || templateType === 'SURGE') {
+            if (templateType === 'XRAY_BASE64') {
                 return fail(ERRORS.TEMPLATE_TYPE_NOT_ALLOWED);
             }
 
@@ -213,6 +227,9 @@ export class SubscriptionTemplateService {
                     break;
                 case 'STASH':
                     templateYaml = DEFAULT_TEMPLATE_STASH;
+                    break;
+                case 'SURGE':
+                    templateYaml = DEFAULT_TEMPLATE_SURGE;
                     break;
                 case 'SINGBOX':
                     templateJson = DEFAULT_TEMPLATE_SINGBOX;
@@ -354,6 +371,37 @@ export class SubscriptionTemplateService {
         }
 
         return templateContent;
+    }
+
+    public async getCachedTextTemplateByType(
+        type: TSubscriptionTemplateType,
+        name: string = DEFAULT_TEMPLATE_NAME,
+    ): Promise<string> {
+        const cached = await this.rawCacheService.get<string>(
+            CACHE_KEYS.SUBSCRIPTION_TEMPLATE(name, type),
+            true,
+        );
+
+        if (cached) return cached;
+
+        const template =
+            await this.subscriptionTemplateRepository.getTemplateByNameAndTypeOrGetDefault(
+                name,
+                type,
+            );
+
+        if (!template?.templateYaml) {
+            this.logger.error(`Text template not found: ${name} ${type}`);
+            throw new Error('Template not found');
+        }
+
+        await this.rawCacheService.set(
+            CACHE_KEYS.SUBSCRIPTION_TEMPLATE(name, type),
+            template.templateYaml,
+            3_600,
+        );
+
+        return template.templateYaml;
     }
 
     private async removeCachedTemplate(

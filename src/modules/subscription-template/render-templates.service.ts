@@ -105,7 +105,10 @@ export class RenderTemplatesService {
 
             case 'SURGE':
                 return {
-                    subscription: await this.surgeGeneratorService.generateConfig(formattedHosts),
+                    subscription: await this.surgeGeneratorService.generateConfig(
+                        formattedHosts,
+                        srrContext.overrideTemplateName,
+                    ),
                     contentType: SUBSCRIPTION_CONFIG_TYPES['SURGE'].CONTENT_TYPE,
                 };
 

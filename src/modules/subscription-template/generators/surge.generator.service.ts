@@ -1,8 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import { ResolvedProxyConfig } from '../resolve-proxy/interfaces';
+import { SubscriptionTemplateService } from '@modules/subscription-template/subscription-template.service';
 
-const DEFAULT_GROUP = 'PROXY';
+import { ResolvedProxyConfig } from '../resolve-proxy/interfaces';
+import { renderSurgeTemplate } from './surge-template.renderer';
 
 type SurgeParam = [string, boolean | number | string | null | undefined];
 
@@ -10,7 +11,12 @@ type SurgeParam = [string, boolean | number | string | null | undefined];
 export class SurgeGeneratorService {
     private readonly logger = new Logger(SurgeGeneratorService.name);
 
-    public async generateConfig(hosts: ResolvedProxyConfig[]): Promise<string> {
+    constructor(private readonly subscriptionTemplateService: SubscriptionTemplateService) {}
+
+    public async generateConfig(
+        hosts: ResolvedProxyConfig[],
+        overrideTemplateName?: string,
+    ): Promise<string> {
         try {
             const proxies = hosts.flatMap((host) => {
                 if (host.metadata.isHidden) return [];
@@ -22,21 +28,16 @@ export class SurgeGeneratorService {
 
             if (proxies.length === 0) return '';
 
-            return [
-                '[General]',
-                'loglevel = notify',
-                'dns-server = system',
-                '',
-                '[Proxy]',
-                ...proxies.map((proxy) => proxy.line),
-                '',
-                '[Proxy Group]',
-                `${DEFAULT_GROUP} = select, ${proxies.map((proxy) => proxy.name).join(', ')}, DIRECT`,
-                '',
-                '[Rule]',
-                `FINAL,${DEFAULT_GROUP},dns-failed`,
-                '',
-            ].join('\n');
+            const template = await this.subscriptionTemplateService.getCachedTextTemplateByType(
+                'SURGE',
+                overrideTemplateName,
+            );
+
+            return renderSurgeTemplate(
+                template,
+                proxies.map((proxy) => proxy.line),
+                proxies.map((proxy) => proxy.name),
+            );
         } catch (error) {
             this.logger.error('Error generating Surge config:', error);
             return '';

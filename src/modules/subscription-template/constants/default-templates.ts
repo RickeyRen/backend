@@ -111,6 +111,20 @@ mode: rule
 
 `;
 
+export const DEFAULT_TEMPLATE_SURGE = `[General]
+loglevel = notify
+dns-server = system
+
+[Proxy]
+{{ REMNAWAVE_PROXY_LINES }}
+
+[Proxy Group]
+PROXY = select, {{ REMNAWAVE_PROXY_NAMES }}, DIRECT
+
+[Rule]
+FINAL,PROXY,dns-failed
+`;
+
 export const DEFAULT_TEMPLATE_CLASH = `mixed-port: 7890
 socks-port: 7891
 redir-port: 7892

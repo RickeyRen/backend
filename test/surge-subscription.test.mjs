@@ -44,11 +44,17 @@ describe('Surge subscription rendering', () => {
         const configTypes = readProjectFile(
             'src/modules/subscription-template/constants/config-types.ts',
         );
+        const defaultTemplates = readProjectFile(
+            'src/modules/subscription-template/constants/default-templates.ts',
+        );
 
         assert.match(generator, /class SurgeGeneratorService/);
-        assert.match(generator, /\[Proxy\]/);
-        assert.match(generator, /\[Proxy Group\]/);
-        assert.match(generator, /\[Rule\]/);
+        assert.match(generator, /renderSurgeTemplate/);
+        assert.match(defaultTemplates, /\[Proxy\]/);
+        assert.match(defaultTemplates, /\[Proxy Group\]/);
+        assert.match(defaultTemplates, /\[Rule\]/);
+        assert.match(defaultTemplates, /REMNAWAVE_PROXY_LINES/);
+        assert.match(defaultTemplates, /REMNAWAVE_PROXY_NAMES/);
         assert.match(generator, /case 'trojan':/);
         assert.match(generator, /case 'shadowsocks':/);
         assert.match(generator, /case 'ws':/);

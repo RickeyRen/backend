@@ -1269,4 +1269,10 @@ export const ERRORS = {
             httpCode: 400,
         }),
     },
+    INVALID_SURGE_TEMPLATE: {
+        code: 'A253',
+        message:
+            'Surge template must contain exactly one {{ REMNAWAVE_PROXY_LINES }} placeholder and at least one {{ REMNAWAVE_PROXY_NAMES }} placeholder',
+        httpCode: 400,
+    },
 } as const;

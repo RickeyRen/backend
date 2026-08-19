@@ -11,6 +11,7 @@ import {
     DEFAULT_TEMPLATE_MIHOMO,
     DEFAULT_TEMPLATE_SINGBOX,
     DEFAULT_TEMPLATE_STASH,
+    DEFAULT_TEMPLATE_SURGE,
     DEFAULT_TEMPLATE_XRAY_JSON,
 } from '@modules/subscription-template/constants';
 
@@ -95,8 +96,18 @@ export async function seedSubscriptionTemplate(prisma: PrismaClient) {
                 });
 
                 break;
-            case SUBSCRIPTION_TEMPLATE_TYPE.XRAY_BASE64:
             case SUBSCRIPTION_TEMPLATE_TYPE.SURGE:
+                if (existingConfig) {
+                    consola.info(`Default ${templateType} config already exists`);
+                    continue;
+                }
+
+                await prisma.subscriptionTemplate.create({
+                    data: { templateType, name: 'Default', templateYaml: DEFAULT_TEMPLATE_SURGE },
+                });
+
+                break;
+            case SUBSCRIPTION_TEMPLATE_TYPE.XRAY_BASE64:
                 break;
             default:
                 consola.error(`Unknown template type: ${templateType}`);

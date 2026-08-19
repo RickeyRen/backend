@@ -23,11 +23,13 @@
 ### Task 1: Backend Template Rendering Contract
 
 **Files:**
+
 - Create: `src/modules/subscription-template/generators/surge-template.renderer.ts`
 - Modify: `src/modules/subscription-template/constants/default-templates.ts`
 - Test: `test/surge-editable-template.test.mjs`
 
 **Interfaces:**
+
 - Produces: `validateSurgeTemplate(template: string): boolean`
 - Produces: `renderSurgeTemplate(template: string, proxyLines: string[], proxyNames: string[]): string`
 
@@ -39,6 +41,7 @@
 ### Task 2: Backend Persistence And Selection
 
 **Files:**
+
 - Modify: `prisma/seed/seeders/4_seed-subscription-template.ts`
 - Modify: `src/modules/subscription-template/subscription-template.service.ts`
 - Modify: `src/modules/subscription-template/generators/surge.generator.service.ts`
@@ -47,6 +50,7 @@
 - Test: `test/surge-editable-template.test.mjs`
 
 **Interfaces:**
+
 - Consumes: validated Surge text templates from Task 1.
 - Produces: cached raw template lookup and `generateConfig(hosts, overrideTemplateName?)`.
 
@@ -58,12 +62,14 @@
 ### Task 3: Frontend Runtime Contract
 
 **Files:**
+
 - Create: `src/shared/api/compat/surge-subscription-template-contract.ts`
 - Modify: `src/shared/api/hooks/subscription-template/subscription-template.query.hooks.ts`
 - Modify: `src/shared/api/hooks/subscription-template/subscription-template.mutation.hooks.ts`
 - Test: `test/surge-editable-template-ui.test.mjs`
 
 **Interfaces:**
+
 - Produces: `SUBSCRIPTION_TEMPLATE_TYPE_COMPAT`, `TSubscriptionTemplateTypeCompat`, compatible template schemas and inferred types.
 
 - [ ] Write runtime tests proving SURGE list, detail, create, and update payloads parse without weakening existing schemas.
@@ -74,6 +80,7 @@
 ### Task 4: Frontend Navigation And Editor
 
 **Files:**
+
 - Modify: `src/app/layouts/dashboard/main-layout/menu-sections/desktop-menu-sections.ts`
 - Modify: `src/app/layouts/dashboard/main-layout/menu-sections/mobile-menu-sections.ts`
 - Modify: `src/pages/dashboard/templates/**`
@@ -86,6 +93,7 @@
 - Test: `test/surge-editable-template-ui.test.mjs`
 
 **Interfaces:**
+
 - Consumes: compatible template types and schemas from Task 3.
 - Produces: desktop/mobile Surge navigation, template grid, plaintext editor, and save/create actions.
 
@@ -97,9 +105,11 @@
 ### Task 5: End-To-End Verification And Delivery
 
 **Files:**
+
 - Modify only files required by defects discovered during verification.
 
 **Interfaces:**
+
 - Consumes: completed backend and frontend feature branches.
 - Produces: reproducible build artifacts, checkpoint commits/tags, and verified production behavior.
 
