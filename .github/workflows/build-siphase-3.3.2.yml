@@ -1,0 +1,43 @@
+name: Build Siphase 3.3.2 backend
+
+on:
+  push:
+    tags:
+      - v3.3.2-siphase.20260828.1
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ github.token }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            FRONTEND_URL=https://github.com/RickeyRen/frontend/releases/download/v3.3.2-siphase.20260828.1-frontend/remnawave-frontend.zip
+            BRANCH=release/siphase-3.3.2-20260828
+            __RW_METADATA_VERSION=3.3.2-siphase.20260828.1
+            __RW_METADATA_GIT_BRANCH=release/siphase-3.3.2-20260828
+            __RW_METADATA_BUILD_TIME=2026-08-28T14:40:00Z
+            __RW_METADATA_BUILD_NUMBER=${{ github.run_number }}
+            __RW_METADATA_GIT_BACKEND_COMMIT=${{ github.sha }}
+            __RW_METADATA_GIT_FRONTEND_COMMIT=05ea0ce1152c996d3f3b60c54e013a7dbc228413
+          tags: ghcr.io/rickeyren/remnawave-backend-warp:v3.3.2-siphase.20260828.1
