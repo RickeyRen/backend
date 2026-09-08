@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import { getEndpointDetails } from '../../../constants';
 import { NODES_ROUTES, REST_API } from '../../../api';
+import { getEndpointDetails } from '../../../constants';
 import { NodesSchema } from '../../../models';
 
 export namespace InstallNodeWarpCommand {
@@ -12,6 +12,7 @@ export namespace InstallNodeWarpCommand {
         NODES_ROUTES.ACTIONS.WARP.INSTALL(':uuid'),
         'post',
         'Install WARP on a node',
+        { scope: 'warp', kind: 'write' },
     );
 
     export const RequestSchema = z.object({

@@ -1,6 +1,5 @@
-import { createZodDto } from 'nestjs-zod';
-
 import { UninstallNodeWarpCommand } from '@contract/commands';
+import { createZodDto } from 'nestjs-zod';
 
 export class UninstallNodeWarpRequestParamDto extends createZodDto(
     UninstallNodeWarpCommand.RequestSchema,

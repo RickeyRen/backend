@@ -158,9 +158,7 @@ export class NodesController {
         command: EnableNodeWarpCommand,
         httpCode: HttpStatus.OK,
     })
-    async enableNodeWarp(
-        @Param() param: EnableNodeWarpRequestParamDto,
-    ): Promise<NodeResponseDto> {
+    async enableNodeWarp(@Param() param: EnableNodeWarpRequestParamDto): Promise<NodeResponseDto> {
         const res = await this.nodesService.enableNodeWarp(param.uuid);
         const data = errorHandler(res);
         return {

@@ -114,7 +114,6 @@ export class SurgeGeneratorService {
             case 'tls':
                 params.push(['tls', true]);
                 params.push(['sni', host.securityOptions.serverName]);
-                params.push(['skip-cert-verify', host.securityOptions.allowInsecure]);
                 break;
             case 'none':
                 break;

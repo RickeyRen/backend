@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const readProjectFile = (path) => readFileSync(join(root, path), 'utf8');
@@ -70,7 +70,10 @@ describe('Surge subscription rendering', () => {
         );
 
         assert.match(resolver, /fromNano\(host\.consumptionMultiplier \?\? 1000000000n\)/);
-        assert.match(resolver, /replace\(\s*\/\\\{\\\{NODE_MULTIPLIER\\\}\\\}\/g,\s*multiplier\s*\)/);
+        assert.match(
+            resolver,
+            /replace\(\s*\/\\\{\\\{NODE_MULTIPLIER\\\}\\\}\/g,\s*multiplier\s*\)/,
+        );
         assert.match(resolver, /this\.formatHostRemark\(/);
     });
 });

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import { getEndpointDetails } from '../../../constants';
 import { NODES_ROUTES, REST_API } from '../../../api';
+import { getEndpointDetails } from '../../../constants';
 import { WarpStatusSchema } from '../../../models';
 
 export namespace GetNodeWarpStatusCommand {
@@ -12,6 +12,7 @@ export namespace GetNodeWarpStatusCommand {
         NODES_ROUTES.ACTIONS.WARP.STATUS(':uuid'),
         'get',
         'Get WARP status for a node',
+        { scope: 'warp', kind: 'read' },
     );
 
     export const RequestSchema = z.object({

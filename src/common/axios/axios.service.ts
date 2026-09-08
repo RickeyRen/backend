@@ -302,15 +302,11 @@ export class AxiosService {
      * WARP MANAGEMENT
      */
 
-    public async getWarpStatus(
-        opts: INodeConnectionOpts,
-    ): Promise<TResult<TNodeWarpResponse>> {
+    public async getWarpStatus(opts: INodeConnectionOpts): Promise<TResult<TNodeWarpResponse>> {
         return this.requestWarp('get', NODE_WARP_PATHS.STATUS, opts, 'getWarpStatus', 30_000);
     }
 
-    public async enableWarp(
-        opts: INodeConnectionOpts,
-    ): Promise<TResult<TNodeWarpResponse>> {
+    public async enableWarp(opts: INodeConnectionOpts): Promise<TResult<TNodeWarpResponse>> {
         return this.requestWarp('post', NODE_WARP_PATHS.ENABLE, opts, 'enableWarp', 180_000);
     }
 
@@ -318,9 +314,7 @@ export class AxiosService {
         return this.requestWarp('post', NODE_WARP_PATHS.INSTALL, opts, 'installWarp', 180_000);
     }
 
-    public async disableWarp(
-        opts: INodeConnectionOpts,
-    ): Promise<TResult<TNodeWarpResponse>> {
+    public async disableWarp(opts: INodeConnectionOpts): Promise<TResult<TNodeWarpResponse>> {
         return this.requestWarp('post', NODE_WARP_PATHS.DISABLE, opts, 'disableWarp', 45_000);
     }
 
