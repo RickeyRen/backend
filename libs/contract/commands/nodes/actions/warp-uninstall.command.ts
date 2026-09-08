@@ -12,7 +12,7 @@ export namespace UninstallNodeWarpCommand {
         NODES_ROUTES.ACTIONS.WARP.UNINSTALL(':uuid'),
         'post',
         'Uninstall WARP from a node',
-        { scope: 'warp', kind: 'write' },
+        { scope: 'warp-uninstall', kind: 'write' },
     );
 
     export const RequestSchema = z.object({

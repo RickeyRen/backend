@@ -12,7 +12,7 @@ export namespace GetNodeWarpStatusCommand {
         NODES_ROUTES.ACTIONS.WARP.STATUS(':uuid'),
         'get',
         'Get WARP status for a node',
-        { scope: 'warp', kind: 'read' },
+        { scope: 'warp-status', kind: 'read' },
     );
 
     export const RequestSchema = z.object({

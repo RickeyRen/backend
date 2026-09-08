@@ -8,6 +8,23 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const readProjectFile = (path) => readFileSync(join(root, path), 'utf8');
 
 describe('backend WARP node actions', () => {
+    it('uses unique API token scopes for each WARP endpoint', () => {
+        const scopes = [
+            'warp-install.command.ts',
+            'warp-enable.command.ts',
+            'warp-disable.command.ts',
+            'warp-uninstall.command.ts',
+            'warp-status.command.ts',
+        ].map((file) => {
+            const source = readProjectFile(
+                `libs/contract/commands/nodes/actions/${file}`,
+            );
+            return source.match(/scope: '([^']+)'/)?.[1];
+        });
+
+        assert.equal(new Set(scopes).size, scopes.length);
+    });
+
     it('declares WARP action routes and response schema', () => {
         const routes = readProjectFile('libs/contract/api/routes.ts');
         const nodeRoutes = readProjectFile('libs/contract/api/controllers/nodes.ts');

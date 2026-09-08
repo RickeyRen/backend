@@ -12,7 +12,7 @@ export namespace EnableNodeWarpCommand {
         NODES_ROUTES.ACTIONS.WARP.ENABLE(':uuid'),
         'post',
         'Enable WARP on a node',
-        { scope: 'warp', kind: 'write' },
+        { scope: 'warp-enable', kind: 'write' },
     );
 
     export const RequestSchema = z.object({

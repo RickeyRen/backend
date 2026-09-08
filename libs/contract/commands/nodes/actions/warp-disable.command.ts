@@ -12,7 +12,7 @@ export namespace DisableNodeWarpCommand {
         NODES_ROUTES.ACTIONS.WARP.DISABLE(':uuid'),
         'post',
         'Disable WARP on a node',
-        { scope: 'warp', kind: 'write' },
+        { scope: 'warp-disable', kind: 'write' },
     );
 
     export const RequestSchema = z.object({

@@ -12,7 +12,7 @@ export namespace InstallNodeWarpCommand {
         NODES_ROUTES.ACTIONS.WARP.INSTALL(':uuid'),
         'post',
         'Install WARP on a node',
-        { scope: 'warp', kind: 'write' },
+        { scope: 'warp-install', kind: 'write' },
     );
 
     export const RequestSchema = z.object({
