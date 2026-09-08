@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 
+import { AxiosModule } from '@common/axios';
+
 import { COMMANDS } from './commands';
 import { EVENTS } from './events';
 import { NodesSystemCacheService } from './nodes-system-cache.service';
@@ -11,7 +13,7 @@ import { QUERIES } from './queries';
 import { NodesRepository } from './repositories/nodes.repository';
 
 @Module({
-    imports: [CqrsModule],
+    imports: [AxiosModule, CqrsModule],
     controllers: [NodesController],
     providers: [
         NodesRepository,
