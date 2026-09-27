@@ -1,0 +1,131 @@
+name: Build Siphase Panel Image
+
+# 手动触发的 siphase 面板镜像构建：
+#   1. 拉取本仓库（后端，含 siphase 定制）与 RickeyRen/frontend 的前端源码
+#   2. 在 runner 上构建前端 dist 并打包为 zip
+#   3. 用上游 Dockerfile 构建后端镜像（通过本机 HTTP 提供前端 zip）
+#   4. 推送到 ghcr.io/rickeyren/remnawave-backend-warp
+#
+# 需要仓库 secret: FRONTEND_PAT（可读 RickeyRen/frontend 的令牌）
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "镜像标签（例如 3.4.4-siphase.20260927.1）"
+        required: true
+      frontend_ref:
+        description: "RickeyRen/frontend 的分支或标签"
+        required: true
+        default: codex/siphase-3.4.4
+      push_latest:
+        description: "是否同时推送 latest 标签"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    name: Build and push panel image
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout backend (siphase)
+        uses: actions/checkout@v4
+        with:
+          path: backend-src
+          fetch-depth: 1
+
+      - name: Checkout frontend (siphase)
+        uses: actions/checkout@v4
+        with:
+          repository: RickeyRen/frontend
+          ref: ${{ inputs.frontend_ref }}
+          token: ${{ secrets.FRONTEND_PAT }}
+          path: frontend-src
+          fetch-depth: 1
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.20.0"
+
+      - name: Build frontend
+        working-directory: frontend-src
+        run: |
+          set -euo pipefail
+          node -v
+          npm ci --no-audit --no-fund
+          npm run start:build
+          test -s dist/index.html
+          rm -f remnawave-frontend.zip
+          zip -qr remnawave-frontend.zip ./dist
+          ls -la remnawave-frontend.zip
+
+      - name: Serve frontend zip for docker build
+        working-directory: frontend-src
+        run: |
+          set -euo pipefail
+          nohup python3 -m http.server 8123 --bind 127.0.0.1 > /tmp/http.log 2>&1 &
+          sleep 2
+          curl -fsSI http://127.0.0.1:8123/remnawave-frontend.zip || { cat /tmp/http.log; exit 1; }
+
+      - name: Resolve metadata
+        id: meta
+        working-directory: backend-src
+        run: |
+          set -euo pipefail
+          {
+            echo "backend_commit=$(git rev-parse HEAD)"
+            echo "frontend_commit=$(git -C ../frontend-src rev-parse HEAD)"
+            echo "build_time=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "pkg_version=$(jq -r .version package.json)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build image
+        working-directory: backend-src
+        run: |
+          set -euo pipefail
+          IMAGE=ghcr.io/rickeyren/remnawave-backend-warp
+          docker build --network=host \
+            --build-arg FRONTEND_URL=http://127.0.0.1:8123/remnawave-frontend.zip \
+            --build-arg __RW_METADATA_VERSION='${{ inputs.version }}' \
+            --build-arg __RW_METADATA_GIT_BRANCH='${{ github.ref_name }}' \
+            --build-arg __RW_METADATA_GIT_BACKEND_COMMIT='${{ steps.meta.outputs.backend_commit }}' \
+            --build-arg __RW_METADATA_GIT_FRONTEND_COMMIT='${{ steps.meta.outputs.frontend_commit }}' \
+            --build-arg __RW_METADATA_BUILD_TIME='${{ steps.meta.outputs.build_time }}' \
+            --build-arg __RW_METADATA_BUILD_NUMBER='${{ github.run_number }}' \
+            -t "$IMAGE:${{ inputs.version }}" .
+          docker image ls "$IMAGE"
+
+      - name: Login to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u '${{ github.actor }}' --password-stdin
+
+      - name: Push image
+        run: |
+          set -euo pipefail
+          IMAGE=ghcr.io/rickeyren/remnawave-backend-warp
+          docker push "$IMAGE:${{ inputs.version }}"
+          if [ '${{ inputs.push_latest }}' = 'true' ]; then
+            docker tag "$IMAGE:${{ inputs.version }}" "$IMAGE:latest"
+            docker push "$IMAGE:latest"
+          fi
+          docker image inspect "$IMAGE:${{ inputs.version }}" --format 'arch={{.Architecture}} size={{.Size}}'
+
+      - name: Summary
+        run: |
+          {
+            echo "### siphase 面板镜像构建完成"
+            echo ""
+            echo "| 项目 | 值 |"
+            echo "| --- | --- |"
+            echo "| 镜像标签 | \`ghcr.io/rickeyren/remnawave-backend-warp:${{ inputs.version }}\` |"
+            echo "| 上游版本 | \`${{ steps.meta.outputs.pkg_version }}\` |"
+            echo "| 后端提交 | \`${{ steps.meta.outputs.backend_commit }}\` |"
+            echo "| 前端 ref | \`${{ inputs.frontend_ref }}\` |"
+            echo "| 前端提交 | \`${{ steps.meta.outputs.frontend_commit }}\` |"
+            echo "| 构建时间 | ${{ steps.meta.outputs.build_time }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
